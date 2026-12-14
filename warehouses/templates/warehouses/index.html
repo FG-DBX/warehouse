@@ -1,0 +1,75 @@
+{% extends 'warehouses/base.html' %}
+{% block title %}Главная / 首页 — Система складского учёта{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="hero-text">
+    <h1>Система складского учёта <span class="zh zh-light">仓储管理系统</span></h1>
+    <p>Управление товарами, складами, приходом и расходом, остатками и оповещениями о низком уровне запаса.
+      <span class="zh zh-light">商品、仓库、出入库、库存和低库存预警一站式管理。</span></p>
+  </div>
+  <div class="hero-actions">
+    <a class="btn light" href="{% url 'receipt_create' %}">Оформить приход <span class="zh">入库登记</span></a>
+    <a class="btn ghost" href="{% url 'shipment_create' %}">Оформить расход <span class="zh">出库登记</span></a>
+  </div>
+</section>
+
+<h2 class="section-title">Обзор склада <span class="zh">仓库概览</span></h2>
+<div class="stats">
+  <div class="stat"><div class="value">{{ product_count }}</div><div class="label">Товаров <span class="zh">商品数</span></div></div>
+  <div class="stat"><div class="value">{{ warehouse_count }}</div><div class="label">Складов <span class="zh">仓库数</span></div></div>
+  <div class="stat"><div class="value">{{ stock_position_count }}</div><div class="label">Позиций остатков <span class="zh">库存条目</span></div></div>
+  <div class="stat"><div class="value">{{ total_quantity }}</div><div class="label">Всего единиц <span class="zh">库存总量</span></div></div>
+  {% if is_admin %}
+    <div class="stat warn"><div class="value">{{ low_stock_count }}</div><div class="label">Низкий запас (&lt; {{ low_threshold }}) <span class="zh">低库存条目</span></div></div>
+  {% endif %}
+</div>
+
+<h2 class="section-title">Быстрые действия <span class="zh">快捷操作</span></h2>
+<div class="quick-links">
+  <a class="btn secondary" href="{% url 'stock_list' %}">Остатки <span class="zh">查看库存</span></a>
+  <a class="btn secondary" href="{% url 'product_list' %}">Товары <span class="zh">商品列表</span></a>
+  {% if is_admin %}
+    <a class="btn secondary" href="{% url 'receipt_list' %}">Журнал приходов <span class="zh">入库记录</span></a>
+    <a class="btn secondary" href="{% url 'shipment_list' %}">Журнал расходов <span class="zh">出库记录</span></a>
+    <a class="btn secondary" href="{% url 'user_list' %}">Пользователи <span class="zh">用户管理</span></a>
+  {% endif %}
+</div>
+
+{% if is_admin %}
+<h2 class="section-title">Последние операции <span class="zh">最近流水</span></h2>
+<div class="table-wrap">
+  <table class="card">
+    <thead>
+      <tr>
+        <th>Дата <span class="zh">日期</span></th>
+        <th>Тип <span class="zh">类型</span></th>
+        <th>Товар <span class="zh">商品</span></th>
+        <th>Склад <span class="zh">仓库</span></th>
+        <th>Количество <span class="zh">数量</span></th>
+        <th>Оператор <span class="zh">操作员</span></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for m in recent_movements %}
+      <tr>
+        <td>{{ m.date|date:"d.m.Y" }}</td>
+        <td><span class="badge {% if m.movement_type == 'IN' %}in{% else %}out{% endif %}">{{ m.get_movement_type_display }}</span></td>
+        <td>{{ m.product }}</td>
+        <td>{{ m.warehouse }}</td>
+        <td>{{ m.quantity }} {{ m.product.unit }}</td>
+        <td>{{ m.operator }}</td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="6" class="empty">Операций пока нет. <span class="zh">暂无流水记录</span></td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="card hint-card">
+  <strong>Вы вошли как кладовщик</strong> <span class="zh">您当前是库管员</span>
+  <p class="muted">Доступны регистрация прихода/расхода и просмотр остатков. Журнал операций, оповещения о низком запасе и управление пользователями доступны администратору.
+    <span class="zh">可进行出入库登记和查看库存；流水记录、低库存提醒和用户管理由管理员使用。</span></p>
+</div>
+{% endif %}
+{% endblock %}

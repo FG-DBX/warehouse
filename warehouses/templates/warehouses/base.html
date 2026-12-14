@@ -1,0 +1,66 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Система складского учёта / 仓储管理系统{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'warehouses/style.css' %}">
+</head>
+<body>
+<header class="topbar">
+  <div class="container topbar-inner">
+    <a class="brand" href="{% url 'index' %}">
+      <span class="brand-mark" aria-hidden="true">▣</span>
+      <span class="brand-text">
+        <span class="brand-ru">Складской учёт</span>
+        <span class="brand-zh">仓储管理</span>
+      </span>
+    </a>
+    {% if user.is_authenticated %}
+    <nav class="nav" aria-label="Основная навигация">
+      <a class="{% if request.resolver_match.url_name == 'index' %}active{% endif %}" href="{% url 'index' %}">Главная <span class="zh">首页</span></a>
+      <a class="{% if request.resolver_match.url_name == 'product_list' or request.resolver_match.url_name == 'product_detail' %}active{% endif %}" href="{% url 'product_list' %}">Товары <span class="zh">商品</span></a>
+      <a class="{% if request.resolver_match.url_name == 'category_list' %}active{% endif %}" href="{% url 'category_list' %}">Категории <span class="zh">分类</span></a>
+      <a class="{% if request.resolver_match.url_name == 'warehouse_list' %}active{% endif %}" href="{% url 'warehouse_list' %}">Склады <span class="zh">仓库</span></a>
+      {% if user.is_admin %}
+        <a class="{% if request.resolver_match.url_name == 'supplier_list' %}active{% endif %}" href="{% url 'supplier_list' %}">Поставщики <span class="zh">供应商</span></a>
+        <a class="{% if request.resolver_match.url_name == 'receipt_list' or request.resolver_match.url_name == 'receipt_create' %}active{% endif %}" href="{% url 'receipt_list' %}">Приход <span class="zh">入库</span></a>
+        <a class="{% if request.resolver_match.url_name == 'shipment_list' or request.resolver_match.url_name == 'shipment_create' %}active{% endif %}" href="{% url 'shipment_list' %}">Расход <span class="zh">出库</span></a>
+      {% else %}
+        <a class="{% if request.resolver_match.url_name == 'receipt_create' %}active{% endif %}" href="{% url 'receipt_create' %}">Приход <span class="zh">入库登记</span></a>
+        <a class="{% if request.resolver_match.url_name == 'shipment_create' %}active{% endif %}" href="{% url 'shipment_create' %}">Расход <span class="zh">出库登记</span></a>
+      {% endif %}
+      <a class="{% if request.resolver_match.url_name == 'stock_list' %}active{% endif %}" href="{% url 'stock_list' %}">Остатки <span class="zh">库存</span></a>
+      {% if user.is_admin %}<a class="{% if request.resolver_match.url_name == 'user_list' or request.resolver_match.url_name == 'user_create' or request.resolver_match.url_name == 'user_edit' %}active{% endif %}" href="{% url 'user_list' %}">Пользователи <span class="zh">用户</span></a>{% endif %}
+    </nav>
+    {% endif %}
+    <div class="user-area">
+      {% if user.is_authenticated %}
+        <span class="user-name">{{ user.real_name|default:user.username }}</span>
+        <span class="badge ok">{{ user.get_role_display }}</span>
+        <form method="post" action="{% url 'logout' %}" class="logout-form">
+          {% csrf_token %}
+          <button type="submit" class="linklike">Выйти <span class="zh">退出</span></button>
+        </form>
+      {% else %}
+        <a href="{% url 'login' %}">Вход <span class="zh">登录</span></a>
+      {% endif %}
+    </div>
+  </div>
+</header>
+<main class="container">
+  {% if messages %}
+    <ul class="messages">
+      {% for message in messages %}
+        <li class="message {{ message.tags }}">{{ message }}</li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+  {% block content %}{% endblock %}
+</main>
+<footer class="footer">
+  <div class="container">Система складского учёта <span class="zh">仓储管理系统</span> — учебный проект Django <span class="zh">教学项目</span></div>
+</footer>
+</body>
+</html>

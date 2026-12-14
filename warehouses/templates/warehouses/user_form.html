@@ -1,0 +1,22 @@
+{% extends 'warehouses/base.html' %}
+{% block title %}{{ title }} — Система складского учёта{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>{{ title }}</h1>
+  <a class="btn secondary" href="{% url 'user_list' %}">← К пользователям <span class="zh">返回用户列表</span></a>
+</div>
+<div class="card form-card">
+  {% if editing_self %}
+    <p class="muted small">Свою роль и активность изменить нельзя — это защита от потери доступа.
+      <span class="zh">不能修改自己的角色和启用状态，以防止丢失管理权限。</span></p>
+  {% endif %}
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {{ form.as_p }}
+    <div class="form-actions">
+      <button type="submit" class="btn">{{ submit_label }}</button>
+      <a class="btn secondary" href="{% url 'user_list' %}">Отмена <span class="zh">取消</span></a>
+    </div>
+  </form>
+</div>
+{% endblock %}

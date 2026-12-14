@@ -1,0 +1,23 @@
+{% extends 'warehouses/base.html' %}
+{% block title %}Категории / 分类 — Система складского учёта{% endblock %}
+{% block content %}
+<h1>Список категорий <span class="zh">分类列表</span></h1>
+<p class="muted small">Категория хранится прямо в карточке товара (поле «Категория»), отдельной таблицы нет.
+  <span class="zh">分类直接保存在商品信息中，没有单独的类别表。</span></p>
+<div class="table-wrap">
+  <table class="card">
+    <thead><tr><th>Категория <span class="zh">分类</span></th><th>Количество товаров <span class="zh">商品数量</span></th><th></th></tr></thead>
+    <tbody>
+      {% for row in categories %}
+      <tr>
+        <td>{% if row.category_name %}{{ row.category_name }}{% else %}<span class="muted">Без категории <span class="zh">未分类</span></span>{% endif %}</td>
+        <td>{{ row.product_count }}</td>
+        <td><a href="{% url 'product_list' %}?category={{ row.category_name|urlencode }}">Товары категории <span class="zh">查看该类商品</span></a></td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="3" class="empty">Категорий пока нет. <span class="zh">暂无分类</span></td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

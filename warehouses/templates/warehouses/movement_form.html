@@ -1,0 +1,15 @@
+{% extends 'warehouses/base.html' %}
+{% block title %}{{ title }} — Система складского учёта{% endblock %}
+{% block content %}
+<h1>{{ title }}</h1>
+<div class="card form-card">
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {{ form.as_p }}
+    <div class="form-actions">
+      <button type="submit" class="btn">{{ submit_label }}</button>
+      <a class="btn secondary" href="{% url cancel_url_name %}">Отмена <span class="zh">取消</span></a>
+    </div>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,40 @@
+{% extends 'warehouses/base.html' %}
+{% block title %}Остатки / 库存 — Система складского учёта{% endblock %}
+{% block content %}
+<h1>Остатки на складах <span class="zh">库存明细</span></h1>
+
+<form method="get" class="filter-form">
+  <label for="warehouse">Склад <span class="zh">仓库</span></label>
+  <select name="warehouse" id="warehouse">
+    <option value="0">Все склады / 全部仓库</option>
+    {% for w in warehouses %}
+      <option value="{{ w.pk }}" {% if w.pk == selected_warehouse %}selected{% endif %}>{{ w }}</option>
+    {% endfor %}
+  </select>
+  <button type="submit" class="btn secondary">Показать <span class="zh">查询</span></button>
+  {% if show_low_alerts %}
+    <span class="muted small">Низкий запас — меньше {{ low_threshold }} единиц <span class="zh">低库存：少于 {{ low_threshold }} 件</span></span>
+  {% endif %}
+</form>
+
+<div class="table-wrap">
+  <table class="card">
+    <thead><tr><th>Товар <span class="zh">商品</span></th><th>Склад <span class="zh">仓库</span></th><th>Текущее количество <span class="zh">当前库存</span></th><th>Обновлено <span class="zh">更新时间</span></th></tr></thead>
+    <tbody>
+      {% for stock in stocks %}
+      <tr>
+        <td><a href="{% url 'product_detail' stock.product.pk %}">{{ stock.product }}</a></td>
+        <td>{{ stock.warehouse }}</td>
+        <td>
+          {{ stock.quantity }} {{ stock.product.unit }}
+          {% if show_low_alerts and stock.is_low %}<span class="badge low">Низкий запас <span class="zh">低库存</span></span>{% endif %}
+        </td>
+        <td>{{ stock.updated_at|date:"d.m.Y H:i" }}</td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="4" class="empty">Остатков пока нет. <span class="zh">暂无库存记录</span></td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

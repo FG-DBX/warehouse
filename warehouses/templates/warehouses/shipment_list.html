@@ -1,0 +1,38 @@
+{% extends 'warehouses/base.html' %}
+{% block title %}Расход / 出库 — Система складского учёта{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Список расходов <span class="zh">出库记录</span></h1>
+  <a class="btn" href="{% url 'shipment_create' %}">Оформить расход <span class="zh">出库登记</span></a>
+</div>
+<div class="table-wrap">
+  <table class="card">
+    <thead>
+      <tr>
+        <th>Дата <span class="zh">日期</span></th>
+        <th>Товар <span class="zh">商品</span></th>
+        <th>Склад <span class="zh">仓库</span></th>
+        <th>Количество <span class="zh">数量</span></th>
+        <th>Получатель <span class="zh">领用人</span></th>
+        <th>Оператор <span class="zh">操作员</span></th>
+        <th>Примечание <span class="zh">备注</span></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for m in shipments %}
+      <tr>
+        <td>{{ m.date|date:"d.m.Y" }}</td>
+        <td><a href="{% url 'product_detail' m.product.pk %}">{{ m.product }}</a></td>
+        <td>{{ m.warehouse }}</td>
+        <td>{{ m.quantity }} {{ m.product.unit }}</td>
+        <td>{% if m.recipient %}{{ m.recipient }}{% else %}<span class="muted">—</span>{% endif %}</td>
+        <td>{{ m.operator }}</td>
+        <td>{% if m.remark %}{{ m.remark }}{% else %}<span class="muted">—</span>{% endif %}</td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="7" class="empty">Расходов пока нет. <span class="zh">暂无出库记录</span></td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

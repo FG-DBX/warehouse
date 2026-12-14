@@ -1,0 +1,9 @@
+{% extends 'warehouses/base.html' %}
+{% block title %}Доступ запрещён / 无访问权限{% endblock %}
+{% block content %}
+<div class="card error-card">
+  <h1>403 — Доступ запрещён <span class="zh">无访问权限</span></h1>
+  <p class="muted">У вашей роли нет прав на эту страницу. <span class="zh">您当前的角色没有权限访问该页面。</span></p>
+  <a class="btn" href="{% url 'index' %}">На главную <span class="zh">返回首页</span></a>
+</div>
+{% endblock %}

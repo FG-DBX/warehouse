@@ -1,0 +1,24 @@
+{% extends 'warehouses/base.html' %}
+{% block title %}Поставщики / 供应商 — Система складского учёта{% endblock %}
+{% block content %}
+<h1>Список поставщиков <span class="zh">供应商列表</span></h1>
+<p class="muted small">Поставщики не хранятся отдельной таблицей — список формируется по названиям поставщиков из приходных операций.
+  <span class="zh">供应商没有单独的数据表，列表由入库记录中的供应商名称汇总而来。</span></p>
+<div class="table-wrap">
+  <table class="card">
+    <thead><tr><th>Поставщик <span class="zh">供应商</span></th><th>Поставок <span class="zh">入库次数</span></th><th>Всего принято <span class="zh">累计入库量</span></th><th>Последняя поставка <span class="zh">最近入库日期</span></th></tr></thead>
+    <tbody>
+      {% for s in suppliers %}
+      <tr>
+        <td>{{ s.supplier_name }}</td>
+        <td>{{ s.deliveries }}</td>
+        <td>{{ s.total_quantity }}</td>
+        <td>{{ s.last_date|date:"d.m.Y" }}</td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="4" class="empty">Поставщиков пока нет: нет приходов с указанным поставщиком. <span class="zh">暂无供应商：没有填写供应商的入库记录</span></td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,40 @@
+{% extends 'warehouses/base.html' %}
+{% block title %}Пользователи / 用户 — Система складского учёта{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Пользователи <span class="zh">用户管理</span></h1>
+  <a class="btn" href="{% url 'user_create' %}">Создать пользователя <span class="zh">新建用户</span></a>
+</div>
+<div class="table-wrap">
+  <table class="card">
+    <thead>
+      <tr>
+        <th>Логин <span class="zh">用户名</span></th>
+        <th>ФИО <span class="zh">姓名</span></th>
+        <th>Роль <span class="zh">角色</span></th>
+        <th>Телефон <span class="zh">电话</span></th>
+        <th>Email <span class="zh">邮箱</span></th>
+        <th>Статус <span class="zh">状态</span></th>
+        <th>Последний вход <span class="zh">最近登录</span></th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for u in users %}
+      <tr>
+        <td>{{ u.username }}</td>
+        <td>{% if u.real_name %}{{ u.real_name }}{% else %}<span class="muted">—</span>{% endif %}</td>
+        <td><span class="badge {% if u.role == 'admin' %}ok{% else %}in{% endif %}">{{ u.get_role_display }}</span></td>
+        <td>{% if u.phone %}{{ u.phone }}{% else %}<span class="muted">—</span>{% endif %}</td>
+        <td>{% if u.email %}{{ u.email }}{% else %}<span class="muted">—</span>{% endif %}</td>
+        <td>{% if u.is_active %}Активен <span class="zh">启用</span>{% else %}<span class="badge out">Заблокирован <span class="zh">已停用</span></span>{% endif %}</td>
+        <td>{% if u.last_login %}{{ u.last_login|date:"d.m.Y H:i" }}{% else %}<span class="muted">—</span>{% endif %}</td>
+        <td><a href="{% url 'user_edit' u.pk %}">Редактировать <span class="zh">编辑</span></a></td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="8" class="empty">Пользователей пока нет. <span class="zh">暂无用户</span></td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

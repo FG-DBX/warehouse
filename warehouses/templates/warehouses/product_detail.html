@@ -1,0 +1,57 @@
+{% extends 'warehouses/base.html' %}
+{% block title %}{{ product.name }} — Система складского учёта{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>{{ product.name }}</h1>
+  <a class="btn secondary" href="{% url 'product_list' %}">← К списку товаров <span class="zh">返回商品列表</span></a>
+</div>
+
+<div class="card">
+  <dl class="info">
+    <dt>Артикул (SKU) <span class="zh">商品编码</span></dt><dd>{{ product.sku }}</dd>
+    <dt>Категория <span class="zh">分类</span></dt><dd>{% if product.category_name %}{{ product.category_name }}{% else %}—{% endif %}</dd>
+    <dt>Цена <span class="zh">价格</span></dt><dd>{{ product.price }}</dd>
+    <dt>Единица измерения <span class="zh">单位</span></dt><dd>{{ product.unit }}</dd>
+  </dl>
+</div>
+
+<h2 class="section-title">Остатки на складах <span class="zh">各仓库库存</span></h2>
+<div class="table-wrap">
+  <table class="card">
+    <thead><tr><th>Склад <span class="zh">仓库</span></th><th>Количество <span class="zh">数量</span></th><th>Обновлено <span class="zh">更新时间</span></th></tr></thead>
+    <tbody>
+      {% for stock in stocks %}
+      <tr>
+        <td>{{ stock.warehouse }}</td>
+        <td>{{ stock.quantity }} {{ product.unit }}
+          {% if show_low_alerts and stock.quantity < low_threshold %}<span class="badge low">Низкий запас <span class="zh">低库存</span></span>{% endif %}
+        </td>
+        <td>{{ stock.updated_at|date:"d.m.Y H:i" }}</td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="3" class="empty">Остатков по этому товару пока нет. <span class="zh">该商品暂无库存</span></td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<h2 class="section-title">Последние операции <span class="zh">最近流水</span></h2>
+<div class="table-wrap">
+  <table class="card">
+    <thead><tr><th>Дата <span class="zh">日期</span></th><th>Тип <span class="zh">类型</span></th><th>Склад <span class="zh">仓库</span></th><th>Количество <span class="zh">数量</span></th><th>Оператор <span class="zh">操作员</span></th></tr></thead>
+    <tbody>
+      {% for m in movements %}
+      <tr>
+        <td>{{ m.date|date:"d.m.Y" }}</td>
+        <td><span class="badge {% if m.movement_type == 'IN' %}in{% else %}out{% endif %}">{{ m.get_movement_type_display }}</span></td>
+        <td>{{ m.warehouse }}</td>
+        <td>{{ m.quantity }}</td>
+        <td>{{ m.operator }}</td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="5" class="empty">Операций по этому товару пока нет. <span class="zh">该商品暂无流水记录</span></td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

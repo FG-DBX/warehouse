@@ -1,0 +1,19 @@
+{% extends 'warehouses/base.html' %}
+{% block title %}Вход / 登录 — Система складского учёта{% endblock %}
+{% block content %}
+<div class="card form-card login-card">
+  <h1>Вход в систему <span class="zh">系统登录</span></h1>
+  <p class="muted small">Введите логин и пароль вашей учётной записи. <span class="zh">请输入您的账号和密码。</span></p>
+  {% if form.errors %}
+    <p class="message error">Неверный логин или пароль. <span class="zh">用户名或密码错误</span></p>
+  {% endif %}
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+    {{ form.as_p }}
+    <div class="form-actions">
+      <button type="submit" class="btn">Войти <span class="zh">登录</span></button>
+    </div>
+  </form>
+</div>
+{% endblock %}

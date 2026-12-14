@@ -1,0 +1,33 @@
+{% extends 'warehouses/base.html' %}
+{% block title %}Склады / 仓库 — Система складского учёта{% endblock %}
+{% block content %}
+<h1>Список складов <span class="zh">仓库列表</span></h1>
+<div class="table-wrap">
+  <table class="card">
+    <thead>
+      <tr>
+        <th>Название <span class="zh">名称</span></th>
+        <th>Адрес <span class="zh">地址</span></th>
+        <th>Ответственное лицо <span class="zh">负责人</span></th>
+        <th>Телефон <span class="zh">电话</span></th>
+        <th>Позиций <span class="zh">库存条目</span></th>
+        <th>Всего единиц <span class="zh">库存总量</span></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for warehouse in warehouses %}
+      <tr>
+        <td>{{ warehouse.name }}</td>
+        <td>{% if warehouse.address %}{{ warehouse.address }}{% else %}<span class="muted">—</span>{% endif %}</td>
+        <td>{% if warehouse.manager %}{{ warehouse.manager }}{% else %}<span class="muted">—</span>{% endif %}</td>
+        <td>{% if warehouse.phone %}{{ warehouse.phone }}{% else %}<span class="muted">—</span>{% endif %}</td>
+        <td>{{ warehouse.stock_position_count }}</td>
+        <td>{{ warehouse.total_quantity|default:0 }}</td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="6" class="empty">Складов пока нет. <span class="zh">暂无仓库</span></td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

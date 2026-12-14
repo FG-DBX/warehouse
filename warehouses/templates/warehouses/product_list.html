@@ -1,0 +1,42 @@
+{% extends 'warehouses/base.html' %}
+{% block title %}Товары / 商品 — Система складского учёта{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Список товаров <span class="zh">商品列表</span></h1>
+  {% if category_filter is not None %}
+    <span class="muted small">
+      Фильтр по категории: <strong>{% if category_filter %}{{ category_filter }}{% else %}Без категории{% endif %}</strong>
+      <span class="zh">按分类筛选</span>
+      · <a href="{% url 'product_list' %}">Показать все <span class="zh">显示全部</span></a>
+    </span>
+  {% endif %}
+</div>
+<div class="table-wrap">
+  <table class="card">
+    <thead>
+      <tr>
+        <th>Название <span class="zh">名称</span></th>
+        <th>Артикул (SKU) <span class="zh">商品编码</span></th>
+        <th>Категория <span class="zh">分类</span></th>
+        <th>Цена <span class="zh">价格</span></th>
+        <th>Ед. <span class="zh">单位</span></th>
+        <th>Остаток всего <span class="zh">总库存</span></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for product in products %}
+      <tr>
+        <td><a href="{% url 'product_detail' product.pk %}">{{ product.name }}</a></td>
+        <td>{{ product.sku }}</td>
+        <td>{% if product.category_name %}{{ product.category_name }}{% else %}<span class="muted">—</span>{% endif %}</td>
+        <td>{{ product.price }}</td>
+        <td>{{ product.unit }}</td>
+        <td>{{ product.total_stock|default:0 }}</td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="6" class="empty">Товаров пока нет. <span class="zh">暂无商品</span></td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
